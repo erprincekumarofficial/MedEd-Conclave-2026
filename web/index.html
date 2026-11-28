@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24409a">
+<title>MedEd Conclave 2026 · SET Facility, AIIMS New Delhi</title>
+<meta name="description" content="Companion app for MedEd Conclave 2026: programme, workshops, speakers, delegates, networking and messages.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--blue:#24409a;--blue2:#0b4db3;--purple:#b47bd5;--yellow:#f6d13d;--ink:#1d2433;--muted:#6b7385;--card:#f6f7f9;--line:#e7e9ee;--ok:#1f9d55}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#fff;color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:var(--blue2)}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.ib{width:44px;height:44px;flex:none;border:0;background:none;display:grid;place-items:center;border-radius:12px;color:var(--blue)}
+.ib svg{width:26px;height:26px}
+.tt{flex:1;min-width:0}.tt b{display:block;color:var(--blue);font-size:16px}
+.tt small{display:flex;gap:5px;align-items:center;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden}
+.tt small svg{width:14px;height:14px;flex:none}
+main{padding:14px 14px calc(92px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.tile{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:0;border-radius:16px;padding:12px 14px;margin-bottom:10px;min-height:66px;color:inherit;text-decoration:none}
+.ti{width:44px;height:44px;flex:none;border-radius:10px;display:grid;place-items:center;color:#fff}.ti svg{width:22px;height:22px}
+.c0{background:var(--purple)}.c1{background:var(--blue2)}.c2{background:var(--yellow);color:#3a3000}
+.tl{flex:1;min-width:0}.tl b{display:block;font-size:16px;font-weight:600}.tl small{display:block;color:var(--muted);font-size:13px}
+.chev{color:#8b93a7;display:grid}.chev svg{width:22px;height:22px}
+.hero{border-radius:18px;overflow:hidden;background:var(--blue);color:#fff;margin-bottom:14px}
+.hero img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#1b2f73}
+.hb{padding:14px 16px}.hb .sub{color:#dfe5ff}
+.cd{display:flex;gap:8px;margin-top:10px}.cd div{flex:1;background:#ffffff22;border-radius:10px;padding:8px 4px;text-align:center}.cd b{display:block;font-size:20px}.cd span{font-size:11px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.h1{font-size:20px;font-weight:700;line-height:1.3;margin-bottom:4px}.sub{color:var(--muted);font-size:13.5px}
+.sec{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 16px;min-height:46px;font-weight:600;background:var(--blue);color:#fff;text-decoration:none}
+.btn svg{width:18px;height:18px}.btn.ghost{background:#eef1fb;color:var(--blue)}.btn.w{width:100%}
+.btn.sm{min-height:38px;padding:8px 12px;font-size:14px}.btn.ok{background:var(--ok)}.btn.no{background:#fdecec;color:#b42318}.btn:disabled{opacity:.55}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-weight:600;font-size:13.5px;margin:12px 0 6px}
+input,select,textarea{width:100%;border:1px solid #d9dde6;border-radius:12px;padding:11px 12px;font-size:16px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #0b4db322}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px}.chk input{width:20px;height:20px;flex:none;margin-top:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.tabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 14px;font-weight:600;font-size:14px}
+.tabs .on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sess{background:#eef1fb;border-radius:12px;padding:10px 12px;margin:14px 0 8px}.sess b{display:block;color:var(--blue)}.sess small{color:var(--muted)}
+.talk{display:flex;gap:10px;background:var(--card);border-radius:14px;padding:12px;margin-bottom:8px}
+.talk .tm{width:52px;flex:none;font-size:12px;color:var(--muted);font-weight:600}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:20px;padding:3px 9px;background:#eef1fb;color:var(--blue)}
+.pill.y{background:#fff5cc;color:#6b5500}.pill.p{background:#f3e8fb;color:#6d2f99}.pill.g{background:#e3f6ea;color:#16733d}
+.star{border:0;background:none;color:#b8bfcc;padding:4px;align-self:flex-start}.star.on{color:#e0a800}.star svg{width:22px;height:22px}
+.av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.person{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.person:last-child{border-bottom:0}
+.bn{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.bn button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;color:#8b93a7;font-size:11px;position:relative}
+.bn svg{width:26px;height:26px}.bn .on{color:var(--blue)}
+.dot{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.scrim{position:fixed;inset:0;background:#0006;z-index:40}
+.pane{position:fixed;top:0;bottom:0;left:0;width:84%;max-width:360px;background:#fff;z-index:41;overflow-y:auto;animation:sl .2s ease}
+@keyframes sl{from{transform:translateX(-100%)}to{transform:none}}
+.dh{background:var(--blue);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 18px}
+.dh img{height:44px;max-width:180px;object-fit:contain;background:#fff;border-radius:8px;padding:4px 8px;margin-bottom:10px}.dh b{display:block;font-size:18px;line-height:1.3}
+.dg{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:10px 18px;text-align:left;font-size:16px}
+.dsub{display:block;width:100%;border:0;background:none;text-align:left;padding:11px 18px 11px 76px;color:#555d70;font-size:15px}
+.bubble{max-width:82%;width:fit-content;padding:9px 12px;border-radius:14px;margin:6px 0;font-size:14.5px;overflow-wrap:anywhere}
+.bubble.me{margin-left:auto;background:var(--blue);color:#fff;border-bottom-right-radius:4px}.bubble.them{background:var(--card);border-bottom-left-radius:4px}
+.bubble small{display:block;font-size:10.5px;opacity:.7;margin-top:2px}
+.composer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;z-index:19}
+.composer .btn{flex:none}
+.empty{text-align:center;color:var(--muted);padding:22px 10px}
+.qr{display:grid;place-items:center;padding:8px}.qr img{width:240px;height:240px;image-rendering:pixelated}
+.code{font:700 26px ui-monospace,Menlo,monospace;letter-spacing:.15em;text-align:center;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1d2433;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%}
+#toast.on{opacity:1}
+.welcome{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;max-width:520px;margin:0 auto}
+.logo{height:70px;max-width:240px;object-fit:contain;margin-bottom:18px;align-self:flex-start}
+.banner{background:#fff8e1;border:1px solid #f3dd8b;color:#5c4a00;border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px}
+ul.qs{margin:8px 0 0 18px;font-size:14px}ul.qs li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="drawer"></div><div id="toast" role="status"></div>
+<script>
+"use strict";
+/* ============ CONFIG: fill these to go live (see supabase/schema.sql) ============ */
+const CFG = {
+  SUPABASE_URL: "",        // e.g. https://abcd1234.supabase.co
+  SUPABASE_ANON_KEY: "",   // Supabase → Project Settings → API → anon public key
+  APP_URL: ""              // public web address of this app, e.g. https://meded-conclave.vercel.app
+};
+const CONFIGURED = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+const LIVE = CONFIGURED && !!window.supabase;
+
+/* ============ EVENT DATA (edit for the next edition) ============ */
+const LOGO = "https://setfacility.in/public/assets/web/meded-logo-new.png";
+const BANNER = "https://setfacility.in/public/storage/meded/6bCHmEZHU936Z9IihmKWJpLe9mAPvJNjJrin16AV.webp";
+const EVENT = {
+  name: "MedEd Conclave 2026", short: "8–12 Sep 2026",
+  theme: "Redefining Medical Education for Tomorrow’s Healthcare",
+  org: "Centre of Excellence for Education of Health Professionals · SET Facility, AIIMS New Delhi",
+  workshops: "8–10 September 2026", conference: "11–12 September 2026", venue: "AIIMS New Delhi",
+  start: "2026-09-11T09:30:00+05:30", end: "2026-09-12T13:00:00+05:30",
+  site: "https://setfacility.in/meded",
+  abstractBook: "https://setfacility.in/assets/images/AIIMS%20Conference%20Booklet_latest%20update%206%20sept_final_compressed.pdf",
+  hotels: "https://setfacility.in/assets/images/Hotels%20near%20AIIMS%20New%20Delhi.pdf",
+  submitAbstract: "https://setfacility.in/abstract-submission", submitResearch: "https://setfacility.in/research",
+  phone: "+918796460917", phoneLabel: "+91 87964 60917", email: "meded@aiims.edu", subEmail: "mecaiims.set@gmail.com",
+  address: "SET Facility, Second Floor, Convergence Block, AIIMS Campus, Ansari Nagar East, New Delhi 110029",
+  map: "https://maps.google.com/?q=Convergence+Block+AIIMS+New+Delhi"
+};
+const WS_OPTIONS = ["Simulation-based Learning (3 days)","Qualitative Research (3 days)","R-based Quantitative Analysis (2 days)","Research Methodology (1 day)","Blended Learning (1 day)"];
+const WORKSHOPS = [
+  {id:"w1",no:"01",days:"3 days",dates:"8–10 September 2026",venue:"MCC, IIITD",title:"Integration of Hi Fidelity Simulation into Curricular Teaching: From Concept to Classroom",focus:"Hands-on design of high-fidelity simulation sessions that fit into the regular curriculum.",faculty:["Dr. Rashmi Ramachandran","Dr. Akhil Kant Singh","Dr. Abhishek Nagarajappa"],coord:"Dr. Mehak Jolly",email:"drmehakaiims.set@gmail.com",url:"https://setfacility.in/scientific-programme/integration-of-hi-fidelity-simulation-into-curricular-teaching-from-concept-to-classroom"},
+  {id:"w2",no:"02",days:"3 days",dates:"8–10 September 2026",venue:"Room 626, 6th Floor, National Centre for Ageing, AIIMS New Delhi",title:"Qualitative Research in Medical Education (Basic Level): Design, Conduct and Analysis",focus:"Basics of designing, conducting and analysing qualitative studies in medical education.",faculty:["Dr. Ravneet Kaur","Dr. Sumit Malhotra","Dr. Mahalakshmy T","Dr. Mohan Bairwa","Dr. Karthikeyan Pethusamy"],coord:"Dr. Ranjitha R",email:"drranjitharpsm@gmail.com",url:"https://setfacility.in/scientific-programme/qualitative-research-in-medical-education-basic-level-design-conduct-and-analysis"},
+  {id:"w3",no:"03",days:"2 days",dates:"9–10 September 2026",venue:"Education Hall, CMETi, AIIMS Delhi",title:"Reproducible and AI-Augmented Medical Education Research: Hands-on with R (Tidy Principles), Quarto and Generative AI",focus:"Reproducible research workflows with R, Quarto and generative AI.",faculty:["Dr. Biju Soman","Dr. Gurpreet Singh","Dr. Arun Mitra Peddireddy","Dr. Dalim Kumar Baidya"],coord:"Amal S",email:"amalsanthoshworkmail@gmail.com",url:"https://setfacility.in/scientific-programme/reproducible-and-ai-augmented-medical-education-research-a-hands-on-workshop-using-r-tidy-principles-quarto-and-generative-ai"},
+  {id:"w4",no:"04",days:"2 days",dates:"9–10 September 2026",venue:"Studio I, SET Facility, Convergence Block, AIIMS New Delhi",title:"Strengthening Community-based Medical Education",focus:"Strengthening community-based teaching and field postings.",faculty:["Dr. Anand Krishnan","Dr. Pradeep Deshmukh","Dr. Anita S Acharya","Dr. Anu Oommen","Dr. Pankaj Shah","Dr. Abhishek Raut"],coord:"Dr. Amrita Mehndiratta",email:"dramritamset@gmail.com",url:"https://setfacility.in/scientific-programme/strengthening-community-based-medical-education"},
+  {id:"w5",no:"05",days:"1 day",dates:"10 September 2026",venue:"Studio II, SET Facility, Convergence Block, AIIMS New Delhi",title:"Implementing Blended Learning in Medical Education: From Didactic to Dynamic",focus:"Planning blended learning that turns didactic teaching into active learning.",faculty:["Dr. Simran Kaur","Dr. Tony Jacob"],coord:"Dr. Erin Hannah",email:"mecaiims.set@gmail.com",url:"https://setfacility.in/scientific-programme/implementing-blended-learning-in-medical-education-from-didactic-to-dynamic"}
+];
+const PROG = [
+  {day:1,date:"Fri, 11 Sep 2026",place:"AIIMS New Delhi",sessions:[
+    {title:"Session I — Changing Landscape of Health Professionals Education: From Chalkboard to Advanced Teaching and Learning Methods",time:"9:30–10:15 am",items:[
+      {id:"t1",dur:"15 min",type:"Talk",title:"Blended Learning in Health Professions Education: What Works Today and What Lies Ahead",sp:[["Dr. Tony George Jacob",""]],focus:"Evidence for blended learning, LMS and national digital platforms, and how ready Indian faculty and students are."},
+      {id:"t2",dur:"15 min",type:"Talk",title:"Integrating Simulation into Curricular Teaching: Challenges, Opportunities, and Best Practices",sp:[["Dr. Akhil Kant Singh",""]],focus:"Moving simulation from one-off workshops into routine, competency-aligned teaching."},
+      {id:"t3",dur:"15 min",type:"Talk",title:"Balancing Artificial Intelligence Progress and Ethics in Medical Education",sp:[["Dr. Sharad K Rao",""],["Dr. Anil K Bhat",""]],focus:"Uses of AI in teaching and assessment, and the ethical guardrails institutions need."}]},
+    {title:"Session II — Converging on Essentials",time:"10:15 am–12:30 pm",items:[
+      {id:"t4",dur:"45 min",type:"Panel Discussion",title:"Students' Voice in Medical Education",sp:[["Dr. Simran Kaur","Moderator"]],focus:"Students on what they need from curricula, assessment and the learning environment."},
+      {id:"t5",dur:"45 min",type:"Keynote",title:"Medical Education Ecosystems in India: How Will They Benefit from ATLM?",sp:[["Dr. Ashok Kumar Deorari",""]],note:"30 min talk · 10 min discussion · 5 min felicitation",focus:"Why Advanced Teaching and Learning Methods matter in India and how to scale them fairly."}]},
+    {title:"Session III — Implementing Evidence-Based HPE",time:"2:00–3:00 pm",items:[
+      {id:"t6",dur:"20 min",type:"Talk",title:"Advancing Medical Education through Research — Why and How?",sp:[["Dr. Mahalakshmi T","JIPMER"]],focus:"The case for education research and how to build a research culture."},
+      {id:"t7",dur:"20 min",type:"Talk",title:"Faculty Development Initiatives — What works, what doesn’t and why does it matter?",sp:[["Dr. Dinesh Kumar Badyal","CMC Ludhiana"]],focus:"What makes faculty development change real teaching practice."},
+      {id:"t8",dur:"20 min",type:"Talk",title:"Evolving Landscape of HPE Research — Trends, Paradigms and Future Priorities",sp:[["Dr. Ravneet Kaur","AIIMS Delhi"]],focus:"Global and Indian trends in HPE research, gaps and future priorities."}]},
+    {title:"Session IV — Changing Paradigm in Medical Education",time:"3:30–5:00 pm",items:[
+      {id:"t9",dur:"30 min",type:"Talk",title:"Bridging the Old and the New: Integrating Technology Without Losing the Human Touch",sp:[["Dr. Anu Sachdeva",""],["Dr. Dinker Ramananda Pai",""]],focus:"Using technology without losing the teacher–learner relationship."},
+      {id:"t10",dur:"30 min",type:"Talk",title:"Digital Learning in Medicine: Are Academic Institutions and Public Health Systems Ready?",sp:[["Dr. Pragya Sharma","NHSRC"],["Dr. Meenu Singh",""],["Dr. Atul Kotwal","Chair"]],focus:"Readiness for digital learning in colleges and public health systems, including rural settings."},
+      {id:"t11",dur:"30 min",type:"Interactive",title:"Balancing the Tilted Scales: Do Women Actually Need Preferential Measures?",sp:[["Dr. Kadambari D.",""],["Dr. Kritika Ranganathan",""]],focus:"Structural barriers for women in academic medicine and system-level solutions."}]}
+  ]},
+  {day:2,date:"Sat, 12 Sep 2026",place:"AIIMS New Delhi",sessions:[
+    {title:"Oral Presentations",time:"9:30–10:30 am",items:[{id:"t12",dur:"60 min",type:"Presentations",title:"Oral Presentations by selected participants",sp:[],focus:"Selected participants present their work."}]},
+    {title:"Poster Presentations",time:"10:30–11:30 am",items:[{id:"t13",dur:"60 min",type:"Presentations",title:"Poster Presentations by selected participants",sp:[],focus:"Selected participants present posters."}]},
+    {title:"Closing & Valedictory Ceremony",time:"12:00 noon–1:00 pm",items:[{id:"t14",dur:"60 min",type:"Ceremony",title:"Closing & Valedictory Ceremony",sp:[["Dr. Ambuj Roy","Vote of thanks"]],focus:"Conference summary, results and awards.",list:["Conference summary","Oral presentation results","Best Oral, Best Poster & Outstanding Research awards","Recognition of committee members","Vote of thanks"]}]}
+  ]}
+];
+const TYPEC = {"Keynote":"y","Panel Discussion":"p","Interactive":"g","Ceremony":"y"};
+const ROLES = /^(Moderator|Chair|Vote of thanks)$/;
+
+/* derived data */
+const ITEMS = [];
+PROG.forEach(d => d.sessions.forEach(s => s.items.forEach(t => ITEMS.push({kind:"talk",id:t.id,title:t.title,focus:t.focus,when:d.date+" · "+s.time}))));
+WORKSHOPS.forEach(w => ITEMS.push({kind:"workshop",id:w.id,title:w.title,focus:w.focus,when:w.dates+" · "+w.venue}));
+const SPK = {};
+const addSpk = n => (SPK[n] = SPK[n] || {name:n,aff:"",roles:[]});
+PROG.forEach(d => d.sessions.forEach(s => s.items.forEach(t => t.sp.forEach(([n, r]) => {
+  const x = addSpk(n); if (r && !ROLES.test(r)) x.aff = x.aff || r;
+  x.roles.push({kind:"talk",id:t.id,title:t.title,role:ROLES.test(r) ? r : "Speaker",when:d.date+" · "+s.time});
+}))));
+WORKSHOPS.forEach(w => w.faculty.forEach(n => addSpk(n).roles.push({kind:"workshop",id:w.id,title:w.title,role:"Workshop faculty",when:w.dates})));
+
+/* ============ HELPERS ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jsq = s => String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/"/g,"&quot;");
+const jsv = v => typeof v === "number" ? v : "'" + jsq(v) + "'";
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2400)}
+const fullName = p => [p.salutation, p.first_name, p.last_name].filter(Boolean).join(" ") || "Delegate";
+const nameInitials = n => String(n||"?").replace(/^(Dr|Mr|Ms|Mrs)\.?\s+/i,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
+const initialsOf = p => nameInitials((p.first_name||"") + " " + (p.last_name||""));
+const COLORS = ["#0b4db3","#8a4fc0","#b07d00","#1f9d55","#c2410c","#24409a"];
+const avColor = id => COLORS[[...String(id||"x")].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
+const codeOf = id => String(id).replace(/-/g,"").slice(0,8).toUpperCase();
+const uid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g,()=>(Math.random()*16|0).toString(16));
+function ago(t){const s=(Date.now()-new Date(t).getTime())/1000;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+" min ago";if(s<86400)return Math.floor(s/3600)+" h ago";return new Date(t).toLocaleDateString()}
+function busy(id,on,label){const b=$(id);if(!b)return;b.disabled=on;b.textContent=label}
+function openUrl(u){closeDrawer();if(/MedEdApp/.test(navigator.userAgent))location.href=u;else window.open(u,"_blank","noopener")}
+
+const IC = {menu:"M4 6h16M4 12h16M4 18h16",back:"M15 18l-6-6 6-6",chev:"M9 6l6 6-6 6",down:"M6 9l6 6 6-6",up:"M6 15l6-6 6 6",
+home:"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H10v6H4a1 1 0 0 1-1-1z",bell:"M6 9a6 6 0 1 1 12 0c0 6 3 7 3 7H3s3-1 3-7M10 20a2 2 0 0 0 4 0",
+chat:"M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.9A8 8 0 1 1 21 12z",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+cal:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+tool:"M4 20h16M6 16l6-12 6 12M9 10h6",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-5-6",
+mic:"M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
+link:"M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1",
+spark:"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
+wall:"M4 4h16v12H8l-4 4z",doc:"M6 3h9l5 5v13H6zM14 3v6h6M9 13h8M9 17h8",award:"M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM8.5 14l-1.5 7 5-3 5 3-1.5-7",
+map:"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4",bed:"M3 18V7M3 13h18v5M21 13a3 3 0 0 0-3-3h-7v3M7 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4",
+help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01",info:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7h.01",
+org:"M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6",qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2v2M18 18h2v2",
+heart:"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",send:"M4 12l16-8-6 16-2-7z",x:"M6 6l12 12M18 6L6 18",phone:"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",mail:"M3 6h18v12H3zM3 6l9 7 9-7"};
+const ic = (n, fill) => `<svg viewBox="0 0 24 24" fill="${fill?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+
+/* ============ PREFERENCES (on this device) ============ */
+const PK = "meded_prefs_v1";
+let PREF = {agenda:[],seenAlerts:0,guest:false};
+try { PREF = Object.assign(PREF, JSON.parse(localStorage.getItem(PK) || "{}")); } catch (e) {}
+const savePref = () => { try { localStorage.setItem(PK, JSON.stringify(PREF)); } catch (e) {} };
+
+/* ============ DATA LAYER: LIVE (Supabase) ============ */
+const PUB = "id,code,salutation,first_name,last_name,job_title,department,organization,city,state,country,expertise,workshop,reg_type,hpe_experience,years_experience,show_in_directory";
+let sb = null, MEID = null, LISTENER = () => {}, API = null;
+const meta = f => ({salutation:f.salutation,first_name:f.first_name,last_name:f.last_name,job_title:f.job_title,department:f.department,organization:f.organization,city:f.city,state:f.state,country:f.country,hpe_experience:String(!!f.hpe_experience),years_experience:String(f.years_experience||""),expertise:f.expertise,workshop:f.workshop,reg_type:f.reg_type,show_in_directory:String(!!f.show_in_directory),mobile:f.mobile,age:String(f.age||""),gender:f.gender,pincode:f.pincode});
+const chk = r => { if (r.error) throw r.error; return r.data; };
+const SupaAPI = {
+  async session(){const {data}=await sb.auth.getSession();if(!data.session)return null;MEID=data.session.user.id;const p=chk(await sb.from("profiles").select(PUB).eq("id",MEID).maybeSingle());return p?Object.assign(p,{email:data.session.user.email}):null},
+  async register(f){const {data,error}=await sb.auth.signUp({email:f.email,password:f.password,options:{data:meta(f)}});if(error)throw error;return {needsConfirm:!data.session}},
+  async login(email,password){const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;return this.session()},
+  async reset(email){const {error}=await sb.auth.resetPasswordForEmail(email);if(error)throw error},
+  async logout(){await sb.auth.signOut();MEID=null},
+  async updateProfile(patch){chk(await sb.from("profiles").update(patch).eq("id",MEID))},
+  async delegates(){return chk(await sb.from("profiles").select(PUB).neq("id",MEID).eq("show_in_directory",true).order("first_name"))||[]},
+  async profile(id){return chk(await sb.from("profiles").select(PUB).eq("id",id).maybeSingle())},
+  async connections(){
+    const rows=chk(await sb.from("connections").select("id,requester,addressee,status").or(`requester.eq.${MEID},addressee.eq.${MEID}`))||[];
+    const ids=[...new Set(rows.map(c=>c.requester===MEID?c.addressee:c.requester))];const map={};
+    if(ids.length)(chk(await sb.from("profiles").select(PUB).in("id",ids))||[]).forEach(p=>map[p.id]=p);
+    return rows.map(c=>{const oid=c.requester===MEID?c.addressee:c.requester;return {id:c.id,status:c.status,incoming:c.addressee===MEID,other:map[oid]||{id:oid,first_name:"Delegate"}}});
+  },
+  async request(id){const {error}=await sb.from("connections").insert({requester:MEID,addressee:id});if(error&&error.code!=="23505")throw error},
+  async respond(cid,accept){chk(await sb.from("connections").update({status:accept?"accepted":"declined"}).eq("id",cid))},
+  async byCode(code){const {error}=await sb.rpc("request_by_code",{p_code:code.toUpperCase()});if(error)throw error},
+  async messages(peer){return (chk(await sb.from("messages").select("id,sender,receiver,body,created_at").or(`and(sender.eq.${MEID},receiver.eq.${peer}),and(sender.eq.${peer},receiver.eq.${MEID})`).order("created_at",{ascending:true}).limit(500))||[]).map(m=>({id:m.id,mine:m.sender===MEID,body:m.body,at:m.created_at}))},
+  async send(peer,body){chk(await sb.from("messages").insert({sender:MEID,receiver:peer,body}))},
+  async posts(){return (chk(await sb.from("posts").select("id,body,created_at,author,profiles(salutation,first_name,last_name,organization),post_likes(user_id)").order("created_at",{ascending:false}).limit(100))||[]).map(p=>({id:p.id,body:p.body,at:p.created_at,author:p.author,who:p.profiles||{first_name:"Delegate"},likes:(p.post_likes||[]).length,liked:(p.post_likes||[]).some(l=>l.user_id===MEID)}))},
+  async post(body){chk(await sb.from("posts").insert({author:MEID,body}))},
+  async like(pid,liked){if(liked)chk(await sb.from("post_likes").delete().eq("post_id",pid).eq("user_id",MEID));else chk(await sb.from("post_likes").insert({post_id:pid,user_id:MEID}))},
+  async announcements(){return (chk(await sb.from("announcements").select("*").order("created_at",{ascending:false}))||[]).map(a=>({id:a.id,title:a.title,body:a.body,at:a.created_at}))},
+  listen(cb){LISTENER=cb;const ch=sb.channel("meded-live");["messages","connections","posts","post_likes","announcements"].forEach(t=>ch.on("postgres_changes",{event:"*",schema:"public",table:t},p=>cb(t==="post_likes"?"posts":t,p.new||{})));ch.subscribe()}
+};
+
+/* ============ DATA LAYER: DEMO (this device only) ============ */
+const DK = "meded_demo_v1"; let D = null;
+const hash = s => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return "h" + (h >>> 0).toString(36); };
+function dSeed(){
+  const ppl=[["Dr.","Asha","Verma","Associate Professor","Physiology","Demo Medical College","Pune","Maharashtra","Simulation, OSCE design, skills labs","Presenter",8],
+    ["Dr.","Rohan","Mehta","Assistant Professor","Emergency Medicine","Demo Institute of Medical Sciences","Jaipur","Rajasthan","Simulation, emergency skills training, AI tools","Attendee",4],
+    ["Ms.","Priya","Nair","Nursing Tutor","College of Nursing","Demo Health University","Kochi","Kerala","Blended learning, LMS, flipped classroom","Attendee",6],
+    ["Dr.","Farhan","Siddiqui","Professor","Community Medicine","Demo Government Medical College","Lucknow","Uttar Pradesh","Community-based medical education, research methods","Research Award Nominee",15],
+    ["Dr.","Meera","Iyer","Senior Resident","Medical Education Unit","Demo Medical College","Chennai","Tamil Nadu","Qualitative research, faculty development, feedback","Presenter",3],
+    ["Mr.","Karan","Gill","PhD Scholar","Health Professions Education","Demo University","Chandigarh","Chandigarh","AI in assessment, learning analytics, R","Attendee",2]];
+  const users=ppl.map((p,i)=>{const id="d"+String(i+1).padStart(7,"0")+"-0000-4000-8000-000000000000";
+    return {id,email:"",pass:"",demo:true,profile:{id,code:codeOf(id),salutation:p[0],first_name:p[1],last_name:p[2]+" (Demo)",job_title:p[3],department:p[4],organization:p[5],city:p[6],state:p[7],country:"India",expertise:p[8],reg_type:p[9],hpe_experience:true,years_experience:p[10],show_in_directory:true}}});
+  const now=Date.now();
+  return {v:1,me:null,seq:10,users,conns:[],msgs:[],
+    posts:[{id:"p1",author:users[0].id,body:"Looking forward to the simulation workshop! Anyone else working on in-situ simulation for residents?",at:now-5*36e5,likes:[users[2].id]},
+           {id:"p2",author:users[3].id,body:"Community-based medical education folks: happy to share our field-posting logbook template.",at:now-2*36e5,likes:[]}],
+    alerts:[{id:"a1",title:"Welcome to MedEd Conclave 2026",body:"Pre-conference workshops: 8–10 September 2026. Main conference: 11–12 September 2026, AIIMS New Delhi.",at:now-2*864e5},
+            {id:"a2",title:"Abstract book available",body:"Open Abstracts & ePosters from the menu to read the abstract book.",at:now-864e5},
+            {id:"a3",title:"You are using the demo version",body:"Data stays on this phone. Demo delegates are fictional and reply automatically.",at:now-6e4}]};
+}
+function dLoad(){if(D)return D;try{D=JSON.parse(localStorage.getItem(DK))}catch(e){D=null}if(!D||D.v!==1)D=dSeed();return D}
+function dSave(){try{localStorage.setItem(DK,JSON.stringify(D))}catch(e){}}
+const dMe = () => { const d = dLoad(); return d.users.find(u => u.id === d.me); };
+const linkOf = (d,a,b) => d.conns.find(c => (c.requester===a&&c.addressee===b) || (c.requester===b&&c.addressee===a));
+const DemoAPI = {
+  async session(){const u=dMe();return u?Object.assign({},u.profile,{email:u.email}):null},
+  async register(f){const d=dLoad();const e=f.email.toLowerCase();if(d.users.some(u=>u.email===e))throw new Error("This email is already registered on this device. Log in instead.");
+    const id=uid();d.users.push({id,email:e,pass:hash(f.password),profile:{id,code:codeOf(id),salutation:f.salutation,first_name:f.first_name,last_name:f.last_name,job_title:f.job_title,department:f.department,organization:f.organization,city:f.city,state:f.state,country:f.country,expertise:f.expertise,workshop:f.workshop,reg_type:f.reg_type,hpe_experience:!!f.hpe_experience,years_experience:f.years_experience?Number(f.years_experience):null,show_in_directory:!!f.show_in_directory},private:{mobile:f.mobile,age:f.age,gender:f.gender,pincode:f.pincode}});
+    d.me=id;dSave();return {needsConfirm:false}},
+  async login(email,pass){const d=dLoad();const u=d.users.find(x=>x.email===email.toLowerCase()&&x.pass===hash(pass));if(!u)throw new Error("Email or password is incorrect.");d.me=u.id;dSave();return this.session()},
+  async reset(){throw new Error("Password reset works in the live version. In demo mode, register again.")},
+  async logout(){dLoad().me=null;dSave()},
+  async updateProfile(patch){Object.assign(dMe().profile,patch);dSave()},
+  async delegates(){const d=dLoad();return d.users.filter(u=>u.id!==d.me&&u.profile.show_in_directory).map(u=>u.profile).sort((a,b)=>a.first_name.localeCompare(b.first_name))},
+  async profile(id){const u=dLoad().users.find(x=>x.id===id);return u?u.profile:null},
+  async connections(){const d=dLoad();return d.conns.filter(c=>c.requester===d.me||c.addressee===d.me).map(c=>{const oid=c.requester===d.me?c.addressee:c.requester;const u=d.users.find(x=>x.id===oid);return {id:c.id,status:c.status,incoming:c.addressee===d.me,other:u?u.profile:{id:oid,first_name:"Delegate"}}})},
+  async request(id){const d=dLoad();if(linkOf(d,d.me,id))return;const c={id:"c"+(d.seq++),requester:d.me,addressee:id,status:"pending"};d.conns.push(c);dSave();
+    const t=d.users.find(u=>u.id===id);if(t&&t.demo)setTimeout(()=>{c.status="accepted";dSave();LISTENER("connections",c)},1500)},
+  async respond(cid,acc){const c=dLoad().conns.find(x=>x.id===cid);if(c){c.status=acc?"accepted":"declined";dSave()}},
+  async byCode(code){const d=dLoad();const u=d.users.find(x=>x.profile.code===code.toUpperCase());if(!u)throw new Error("No delegate with that code.");if(u.id===d.me)throw new Error("That's your own code.");
+    const rev=d.conns.find(c=>c.requester===u.id&&c.addressee===d.me);if(rev){rev.status="accepted";dSave();return}return this.request(u.id)},
+  async messages(peer){const d=dLoad();return d.msgs.filter(m=>(m.sender===d.me&&m.receiver===peer)||(m.sender===peer&&m.receiver===d.me)).map(m=>({id:m.id,mine:m.sender===d.me,body:m.body,at:m.at}))},
+  async send(peer,body){const d=dLoad();const c=linkOf(d,d.me,peer);if(!c||c.status!=="accepted")throw new Error("You can message only your connections.");
+    d.msgs.push({id:"m"+(d.seq++),sender:d.me,receiver:peer,body,at:Date.now()});dSave();
+    const t=d.users.find(u=>u.id===peer);if(t&&t.demo){const me=d.me;setTimeout(()=>{d.msgs.push({id:"m"+(d.seq++),sender:peer,receiver:me,body:"Thanks for your message! (automatic demo reply)",at:Date.now()});dSave();LISTENER("messages",{receiver:me})},1800)}},
+  async posts(){const d=dLoad();return d.posts.slice().sort((a,b)=>b.at-a.at).map(p=>{const u=d.users.find(x=>x.id===p.author);return {id:p.id,body:p.body,at:p.at,author:p.author,who:u?u.profile:{first_name:"Delegate"},likes:p.likes.length,liked:p.likes.includes(d.me)}})},
+  async post(body){const d=dLoad();d.posts.push({id:"p"+(d.seq++),author:d.me,body,at:Date.now(),likes:[]});dSave()},
+  async like(pid,liked){const d=dLoad();const p=d.posts.find(x=>x.id===pid);if(!p)return;p.likes=liked?p.likes.filter(x=>x!==d.me):p.likes.concat(d.me);dSave()},
+  async announcements(){return dLoad().alerts.slice().sort((a,b)=>b.at-a.at)},
+  listen(cb){LISTENER=cb}
+};
+
+/* ============ APP STATE & NAVIGATION ============ */
+let ME = null;
+const S = {screen:"welcome",p:{},stack:[],tab:"home",open:{},badge:{req:0,alerts:0},cache:{}};
+function go(screen,p){S.stack.push([S.screen,S.p]);S.screen=screen;S.p=p||{};closeDrawer();render(true)}
+function back(){const x=S.stack.pop();if(x){S.screen=x[0];S.p=x[1]}else{S.screen=(ME||PREF.guest)?"home":"welcome";S.p={}}render(true)}
+function tab(s){S.stack=[];S.screen=s;S.tab=s;S.p={};closeDrawer();render(true)}
+window.androidBack = function(){if($("drawer").innerHTML){closeDrawer();return true}if(S.stack.length){back();return true}return false};
+const connMap = async () => { const list = await API.connections(); const m = {}; list.forEach(c => m[c.other.id] = c); return {list, m}; };
+
+let renderSeq = 0;
+async function render(top){
+  const seq = ++renderSeq, def = SCREENS[S.screen] || SCREENS.home;
+  let body;
+  if (def.auth && !ME) body = authPrompt();
+  else { try { body = await def.html(); } catch (e) { body = `<div class="card"><b>Couldn't load this screen</b><p class="sub">${esc(e.message||e)}</p><button class="btn ghost sm" style="margin-top:8px" onclick="render()">Retry</button></div>`; } }
+  if (seq !== renderSeq) return;
+  if (def.bare) $("app").innerHTML = body;
+  else {
+    const root = !S.stack.length, title = S.screen === "home" ? "Event home" : def.title;
+    $("app").innerHTML = `<header class="top">${root?`<button class="ib" onclick="openDrawer()" aria-label="Open menu">${ic("menu")}</button>`:`<button class="ib" onclick="back()" aria-label="Back">${ic("back")}</button>`}
+      <div class="tt"><b>${esc(title)}</b><small>${ic("cal")}${esc(EVENT.name)} · ${esc(EVENT.short)}</small></div>
+      ${ME?"":`<button class="btn sm ghost" style="flex:none" onclick="go('login')">Log in</button>`}</header>
+      <main>${body}</main><nav class="bn" id="bn">${navHTML()}</nav>`;
+  }
+  if (top) window.scrollTo(0, 0);
+  if (def.after && (!def.auth || ME)) def.after();
+}
+function navHTML(){
+  return [["home","Home","home",0],["alerts","Alerts","bell",S.badge.alerts],["chats","Messages","chat",S.badge.req],["profile","Profile","user",0]]
+    .map(x=>`<button class="${S.tab===x[0]?"on":""}" onclick="tab('${x[0]}')" aria-label="${x[1]}">${ic(x[2])}${x[1]}${x[3]?`<span class="dot">${x[3]}</span>`:""}</button>`).join("");
+}
+const authPrompt = () => `<div class="card" style="text-align:center"><div class="h1">Log in to network</div><p class="sub">Delegates, connections, messages, recommendations and the social wall are for registered participants.</p>
+  <button class="btn w" style="margin-top:12px" onclick="go('register')">Register</button><button class="btn ghost w" style="margin-top:8px" onclick="go('login')">Log in</button></div>`;
+const notFound = m => `<div class="empty">${esc(m||"Not found.")}</div>`;
+const tile = (label,icon,color,action,sub,badge) => `<button class="tile" onclick="${action}"><span class="ti c${color}">${ic(icon)}</span><span class="tl"><b>${label}</b>${sub?`<small>${sub}</small>`:""}</span>${badge?`<span class="pill" style="background:#e5484d;color:#fff">${badge}</span>`:""}<span class="chev">${ic("chev")}</span></button>`;
+const personRow = (p,sub,on) => `<div class="person" onclick="${on}" style="cursor:pointer"><div class="av" style="background:${avColor(p.id||p.first_name)}">${esc(initialsOf(p))}</div><div style="flex:1;min-width:0"><b>${esc(p.last_name!==undefined?fullName(p):p.first_name)}</b>${sub?`<div class="sub">${esc(sub)}</div>`:""}</div><span class="chev">${ic("chev")}</span></div>`;
+const itemRow = it => tile(esc(it.title), it.kind==="talk"?"mic":"tool", it.kind==="talk"?1:2, `go('${it.kind}',{id:'${it.id}'})`, esc(it.when));
+const inAgenda = id => PREF.agenda.includes(id);
+const starBtn = id => `<button class="star ${inAgenda(id)?"on":""}" onclick="event.stopPropagation();toggleAgenda('${id}')" aria-label="${inAgenda(id)?"Remove from":"Add to"} my agenda">${ic("star",inAgenda(id))}</button>`;
+function toggleAgenda(id){PREF.agenda=inAgenda(id)?PREF.agenda.filter(x=>x!==id):PREF.agenda.concat(id);savePref();toast(inAgenda(id)?"Added to My Agenda":"Removed from My Agenda");render()}
+
+/* ============ DRAWER ============ */
+const MENU = [
+  ["Programme","cal",0,[["Pre-Conference Workshops","go('programme',{day:0})"],["Day 1 · 11 Sep","go('programme',{day:1})"],["Day 2 · 12 Sep","go('programme',{day:2})"],["My Agenda","go('agenda')"]]],
+  ["Connect","users",1,[["Delegates","go('delegates')"],["Speakers","go('speakers')"],["Connections","go('connections')"],["Messages","tab('chats')"],["Social Wall","go('wall')"]]],
+  ["Abstracts & ePosters","doc",2,[["Abstract Book","openUrl(EVENT.abstractBook)"],["Abstracts & ePosters","go('abstracts')"],["Research Awards","go('awards')"]]],
+  ["Event Info","info",1,[["Venue & Directions","go('venue')"],["Accommodation","openUrl(EVENT.hotels)"],["Help Desk","go('help')"],["Useful Information","go('info')"],["About the Organisers","go('about')"]]],
+  ["Recommended for you","spark",0,"go('recs')"],
+  ["My QR Code","qr",2,"go('qr')"]
+];
+function openDrawer(){
+  $("drawer").innerHTML = `<div class="scrim" onclick="closeDrawer()"></div><nav class="pane" aria-label="Menu">
+    <div class="dh"><img src="${LOGO}" alt="MedEd Conclave logo" onerror="this.style.display='none'"><b>${esc(EVENT.name)}</b><small>${esc(EVENT.short)} · ${esc(EVENT.venue)}</small></div>
+    ${MENU.map((m,i)=>Array.isArray(m[3])
+      ?`<button class="dg" onclick="S.open[${i}]=!S.open[${i}];openDrawer()" aria-expanded="${!!S.open[i]}"><span class="ti c${m[2]}">${ic(m[1])}</span><span style="flex:1">${m[0]}</span><span class="chev">${ic(S.open[i]?"up":"down")}</span></button>${S.open[i]?m[3].map(s=>`<button class="dsub" onclick="${s[1]}">${s[0]}</button>`).join(""):""}`
+      :`<button class="dg" onclick="${m[3]}"><span class="ti c${m[2]}">${ic(m[1])}</span><span style="flex:1">${m[0]}</span></button>`).join("")}
+    <div style="padding:16px 18px" class="sub">${ME?"Signed in as "+esc(fullName(ME)):`<button class="btn sm" onclick="go('login')">Log in</button>`}</div></nav>`;
+}
+function closeDrawer(){$("drawer").innerHTML=""}
+
+/* ============ COUNTDOWN ============ */
+let ticker = null;
+function countdownHTML(){
+  const now=Date.now(),st=new Date(EVENT.start).getTime(),en=new Date(EVENT.end).getTime();
+  if(now>en) return `<b>${EVENT.name} has concluded</b><div class="sub">Thank you for being part of it. The programme, abstract book and your connections remain available here.</div>`;
+  if(now>=st) return `<b>Happening now at ${EVENT.venue}</b><div class="sub">Check the programme for live sessions.</div>`;
+  const ms=st-now,d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);
+  return `<b>The countdown is on</b><div class="cd"><div><b>${d}</b><span>Days</span></div><div><b>${h}</b><span>Hours</span></div><div><b>${m}</b><span>Minutes</span></div><div><b>${s}</b><span>Seconds</span></div></div>`;
+}
+function startTicker(){clearInterval(ticker);ticker=setInterval(()=>{const b=$("cdbox");if(!b){clearInterval(ticker);return}b.innerHTML=countdownHTML()},1000)}
+
+/* ============ RECOMMENDATIONS (rule-based, on device) ============ */
+const STOP = new Set("the and for with from into about medical medicine education educational health professions professional professionals professor assistant associate department college institute university hospital demo india delhi senior junior resident teaching learning based".split(" "));
+const tokens = s => [...new Set(String(s||"").toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>(w.length>3||w==="ai"||w==="lms")&&!STOP.has(w)))];
+function recommend(){
+  if(!ME) return {tokens:[],items:[]};
+  const tk=tokens([ME.expertise,ME.department,ME.job_title,ME.workshop].join(" "));
+  const items=ITEMS.map(it=>{const txt=(" "+it.title+" "+it.focus+" ").toLowerCase();return Object.assign({score:tk.filter(t=>t==="ai"?/\bai\b|artificial/.test(txt):txt.includes(t)).length},it)}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  return {tokens:tk,items};
+}
+
+/* ============ SCREENS ============ */
+function welcomeHTML(){
+  if(CONFIGURED&&!LIVE) return `<div class="welcome"><div class="h1">Can't reach the server</div><p class="sub">Check your internet connection and try again.</p><button class="btn" style="margin-top:14px" onclick="location.reload()">Retry</button></div>`;
+  return `<div class="welcome"><img class="logo" src="${LOGO}" alt="MedEd Conclave logo" onerror="this.style.display='none'">
+    <div class="h1" style="font-size:26px">${EVENT.name}</div><p style="margin-bottom:6px">${EVENT.theme}</p>
+    <p class="sub">Pre-conference workshops ${EVENT.workshops} · Conference ${EVENT.conference} · ${EVENT.venue}</p>
+    <div class="hero" style="margin-top:16px"><div class="hb" id="cdbox">${countdownHTML()}</div></div>
+    <button class="btn w" onclick="go('register')">Register</button>
+    <button class="btn ghost w" style="margin-top:10px" onclick="go('login')">Log in</button>
+    <button class="btn ghost w" style="margin-top:10px;background:none" onclick="PREF.guest=true;savePref();tab('home')">Explore the programme first</button>
+    ${LIVE?"":`<p class="sub" style="margin-top:14px;text-align:center">Demo mode · data stays on this device</p>`}
+    <p class="sub" style="margin-top:18px;text-align:center">${EVENT.org}</p></div>`;
+}
+function registerHTML(){
+  const f=(id,label,type,attr)=>`<label for="${id}">${label}</label><input id="${id}" type="${type||"text"}" ${attr||""}>`;
+  const sel=(id,label,opts)=>`<label for="${id}">${label}</label><select id="${id}">${opts.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`;
+  return `<div class="card"><div class="h1">${EVENT.name} registration</div><p class="sub">Fields marked * are required.</p>
+  <div class="sec">1 · Personal details</div>${sel("rSal","Salutation",["Dr.","Mr.","Ms.","Mrs."])}
+  ${f("rFirst","First name *","text",'autocomplete="given-name"')}${f("rLast","Last name","text",'autocomplete="family-name"')}
+  <div class="row"><div>${f("rAge","Age","number",'min="18" max="100" inputmode="numeric"')}</div><div>${sel("rGender","Gender",["Prefer not to say","Male","Female","Other"])}</div></div>
+  ${f("rEmail","Email *","email",'autocomplete="email"')}${f("rMobile","Mobile *","tel",'autocomplete="tel" inputmode="tel"')}
+  ${f("rPass","Create a password * (at least 8 characters)","password",'autocomplete="new-password"')}
+  <div class="sec">2 · Professional details</div>${f("rJob","Job title")}${f("rDept","Department")}${f("rOrg","Organization")}
+  <div class="row"><div>${f("rCity","City")}</div><div>${f("rState","State")}</div></div>
+  <div class="row"><div>${f("rCountry","Country","text",'value="India"')}</div><div>${f("rPin","Pincode","text",'inputmode="numeric"')}</div></div>
+  <div class="sec">3 · Experience in health professions education</div>${sel("rHpe","Do you have prior experience in HPE?",["No","Yes"])}
+  ${f("rYears","Years of experience","number",'min="0" max="60" inputmode="numeric"')}${f("rExp","Area of expertise","text",'placeholder="e.g. simulation, assessment, blended learning"')}
+  <div class="sec">4 · Pre-conference workshop (optional)</div>${sel("rWs","Select workshop",["None"].concat(WS_OPTIONS))}
+  <div class="sec">5 · Conclave registration type</div>${sel("rType","Registration type",["Attendee","Presenter","Research Award Nominee"])}
+  <label class="chk" style="margin-top:16px"><input type="checkbox" id="rDir" checked> Show me in the delegate directory so other participants can find and connect with me.</label>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="rAgree"> I agree that my details are used to run this event app. My mobile number, age, gender and pincode are never shown to other delegates.</label>
+  <button class="btn w" style="margin-top:16px" id="rBtn" onclick="doRegister()">Create my account</button></div>
+  <p class="sub" style="text-align:center">Already registered? <a href="#" onclick="event.preventDefault();go('login')">Log in</a></p>`;
+}
+async function doRegister(){
+  const v=id=>($(id).value||"").trim();
+  const f={salutation:v("rSal"),first_name:v("rFirst"),last_name:v("rLast"),age:v("rAge"),gender:v("rGender"),email:v("rEmail"),mobile:v("rMobile"),password:$("rPass").value,
+    job_title:v("rJob"),department:v("rDept"),organization:v("rOrg"),city:v("rCity"),state:v("rState"),country:v("rCountry")||"India",pincode:v("rPin"),
+    hpe_experience:v("rHpe")==="Yes",years_experience:v("rYears"),expertise:v("rExp"),workshop:v("rWs")==="None"?"":v("rWs"),reg_type:v("rType"),show_in_directory:$("rDir").checked};
+  if(!f.first_name)return toast("Enter your first name.");
+  if(!/^\S+@\S+\.\S+$/.test(f.email))return toast("Enter a valid email address.");
+  if(!/^[0-9+\-\s]{8,15}$/.test(f.mobile))return toast("Enter a valid mobile number.");
+  if(f.password.length<8)return toast("Password must be at least 8 characters.");
+  if(!$("rAgree").checked)return toast("Please accept the data-use statement.");
+  busy("rBtn",true,"Registering…");
+  try{
+    const r=await API.register(f);
+    if(r.needsConfirm){document.querySelector("main").innerHTML=`<div class="card" style="text-align:center"><div class="h1">Check your email</div><p class="sub">We sent a confirmation link to ${esc(f.email)}. Open it, then log in here.</p><button class="btn w" style="margin-top:12px" onclick="go('login')">Go to log in</button></div>`;return}
+    await afterLogin();toast("Welcome, "+f.first_name+"!");
+  }catch(e){toast(e.message||String(e));busy("rBtn",false,"Create my account")}
+}
+const loginHTML = () => `<div class="card"><div class="h1">Log in</div><p class="sub">Use the email and password you registered with.</p>
+  <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email">
+  <label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+  <button class="btn w" style="margin-top:14px" id="lBtn" onclick="doLogin()">Log in</button>
+  <button class="btn ghost w" style="margin-top:8px;background:none" onclick="doReset()">Forgot password?</button></div>
+  <p class="sub" style="text-align:center">New here? <a href="#" onclick="event.preventDefault();go('register')">Register</a></p>`;
+async function doLogin(){const e=$("lEmail").value.trim(),p=$("lPass").value;if(!e||!p)return toast("Enter email and password.");busy("lBtn",true,"Logging in…");
+  try{await API.login(e,p);await afterLogin();toast("Welcome back!")}catch(err){toast(err.message||String(err));busy("lBtn",false,"Log in")}}
+async function doReset(){const e=$("lEmail").value.trim();if(!e)return toast("Enter your email first.");try{await API.reset(e);toast("Password reset link sent to "+e)}catch(err){toast(err.message)}}
+async function afterLogin(){ME=await API.session();PREF.guest=false;savePref();await refreshBadges();handlePendingCode();tab("home")}
+async function logout(){await API.logout();ME=null;S.badge={req:0,alerts:0};S.stack=[];S.screen="welcome";S.tab="home";render(true)}
+
+function homeHTML(){
+  const recs=recommend().items.slice(0,2);
+  return `<div class="hero"><img src="${BANNER}" alt="${EVENT.name}" onerror="this.style.display='none'"><div class="hb"><b style="font-size:17px">${EVENT.theme}</b><div class="sub">${EVENT.org}</div><div id="cdbox" style="margin-top:10px">${countdownHTML()}</div></div></div>
+  ${LIVE?"":`<div class="banner">Demo mode: everything is stored on this device only.</div>`}
+  ${ME?"":`<div class="card"><b>Join the network</b><p class="sub">Register to connect with delegates, message them and post on the social wall.</p><div class="row" style="margin-top:10px"><button class="btn sm" onclick="go('register')">Register</button><button class="btn sm ghost" onclick="go('login')">Log in</button></div></div>`}
+  ${recs.length?`<div class="sec">Recommended for you</div>${recs.map(itemRow).join("")}`:""}
+  <div class="sec">Explore</div>
+  ${tile("My QR Code","qr",2,"go('qr')","Share your code to connect")}
+  ${tile("Programme","cal",1,"go('programme',{day:1})","Conference · 11–12 Sep")}
+  ${tile("Pre-Conference Workshops","tool",2,"go('programme',{day:0})","8–10 Sep · 5 workshops")}
+  ${tile("My Agenda","star",0,"go('agenda')",PREF.agenda.length+" saved")}
+  ${tile("Delegates","users",0,"go('delegates')","Find and connect")}
+  ${tile("Speakers","mic",2,"go('speakers')")}
+  ${tile("Connections","link",1,"go('connections')","Requests and contacts",S.badge.req)}
+  ${tile("Recommended for you","spark",0,"go('recs')","Sessions and people that match you")}
+  ${tile("Social Wall","wall",2,"go('wall')")}
+  ${tile("Abstracts & ePosters","doc",1,"go('abstracts')")}
+  ${tile("Research Awards","award",0,"go('awards')")}
+  ${tile("Venue & Directions","map",2,"go('venue')")}
+  ${tile("Accommodation","bed",1,"openUrl(EVENT.hotels)","Hotels near AIIMS New Delhi")}
+  ${tile("Help Desk","help",0,"go('help')")}
+  ${tile("Useful Information","info",1,"go('info')")}
+  ${tile("About the Organisers","org",2,"go('about')")}`;
+}
+function programmeHTML(){
+  const d=S.p.day==null?1:S.p.day;
+  const tabs=[["Workshops",0],["Day 1 · 11 Sep",1],["Day 2 · 12 Sep",2]].map(t=>`<button class="${d===t[1]?"on":""}" onclick="S.p.day=${t[1]};render()">${t[0]}</button>`).join("");
+  if(d===0) return `<div class="tabs">${tabs}</div><div class="sess"><b>Pre-Conference Workshops</b><small>${EVENT.workshops} · New Delhi</small></div>`+WORKSHOPS.map(w=>`<div class="talk" onclick="go('workshop',{id:'${w.id}'})" style="cursor:pointer"><div class="tm">${w.days}</div><div style="flex:1;min-width:0"><b>Workshop ${w.no} · ${esc(w.title)}</b><div class="sub">${w.dates} · ${esc(w.venue)}</div></div>${starBtn(w.id)}</div>`).join("");
+  const day=PROG[d-1];
+  return `<div class="tabs">${tabs}</div><div class="sub">${day.date} · ${day.place}</div>`+day.sessions.map(s=>`<div class="sess"><b>${esc(s.title)}</b><small>${s.time}</small></div>`+s.items.map(t=>`<div class="talk" onclick="go('talk',{id:'${t.id}'})" style="cursor:pointer"><div class="tm">${t.dur}</div><div style="flex:1;min-width:0"><b>${esc(t.title)}</b>${t.sp.length?`<div class="sub">${esc(t.sp.map(x=>x[0]+(x[1]?" ("+x[1]+")":"")).join(", "))}</div>`:""}<div style="margin-top:6px"><span class="pill ${TYPEC[t.type]||""}">${t.type}</span></div></div>${starBtn(t.id)}</div>`).join("")).join("");
+}
+function findTalk(id){for(const d of PROG)for(const s of d.sessions)for(const t of s.items)if(t.id===id)return {t,s,d};return null}
+function talkHTML(){
+  const f=findTalk(S.p.id);if(!f)return notFound();const {t,s,d}=f;
+  return `<div class="card"><span class="pill ${TYPEC[t.type]||""}">${t.type}</span><div class="h1" style="margin-top:8px">${esc(t.title)}</div>
+    <p class="sub">${d.date} · ${s.time} · ${t.dur}</p><p class="sub">${esc(s.title)}</p><p style="margin-top:10px">${esc(t.focus)}</p>
+    ${t.note?`<p class="sub" style="margin-top:6px">${esc(t.note)}</p>`:""}${t.list?`<ul class="qs">${t.list.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    <button class="btn ${inAgenda(t.id)?"ghost":""} w" style="margin-top:14px" onclick="toggleAgenda('${t.id}')">${inAgenda(t.id)?"In my agenda ✓":"Add to my agenda"}</button></div>
+    ${t.sp.length?`<div class="sec">Speakers</div><div class="card">${t.sp.map(x=>personRow({first_name:x[0]},x[1],`go('speaker',{n:'${jsq(x[0])}'})`)).join("")}</div>`:""}
+    <button class="btn ghost w" onclick="go('wall',{pre:'About &quot;${jsq(t.title.slice(0,50))}&quot;: '})">Discuss on the Social Wall</button>`;
+}
+function workshopHTML(){
+  const w=WORKSHOPS.find(x=>x.id===S.p.id);if(!w)return notFound();
+  return `<div class="card"><span class="pill y">Workshop ${w.no} · ${w.days}</span><div class="h1" style="margin-top:8px">${esc(w.title)}</div>
+    <p class="sub">${w.dates}</p><p class="sub">${esc(w.venue)}</p><p style="margin-top:10px">${esc(w.focus)}</p>
+    <p style="margin-top:10px"><b>Coordinator:</b> ${esc(w.coord)} · <a href="mailto:${w.email}">${esc(w.email)}</a></p>
+    <div class="row" style="margin-top:14px"><button class="btn ${inAgenda(w.id)?"ghost":""}" onclick="toggleAgenda('${w.id}')">${inAgenda(w.id)?"In my agenda ✓":"Add to agenda"}</button><button class="btn ghost" onclick="openUrl('${w.url}')">Full details</button></div></div>
+    <div class="sec">Resource faculty</div><div class="card">${w.faculty.map(n=>personRow({first_name:n},"",`go('speaker',{n:'${jsq(n)}'})`)).join("")}</div>`;
+}
+function agendaHTML(){
+  const list=ITEMS.filter(it=>inAgenda(it.id));
+  return list.length?list.map(itemRow).join("")+`<p class="sub" style="text-align:center">Tap ★ on any session to add or remove it.</p>`
+    :`<div class="empty">Your agenda is empty.<br>Tap ★ on sessions and workshops to save them here.<br><button class="btn sm" style="margin-top:12px" onclick="go('programme',{day:1})">Open programme</button></div>`;
+}
+function speakersHTML(){
+  const list=Object.values(SPK).sort((a,b)=>a.name.replace(/^Dr\.?\s*/,"").localeCompare(b.name.replace(/^Dr\.?\s*/,"")));
+  return `<p class="sub" style="margin-bottom:8px">${list.length} speakers and resource faculty</p><div class="card">${list.map(s=>personRow({first_name:s.name},[s.aff,s.roles.map(r=>r.role).filter((v,i,a)=>a.indexOf(v)===i).join(", ")].filter(Boolean).join(" · "),`go('speaker',{n:'${jsq(s.name)}'})`)).join("")}</div>`;
+}
+function speakerHTML(){
+  const s=SPK[S.p.n];if(!s)return notFound();
+  return `<div class="card" style="text-align:center"><div class="av" style="width:72px;height:72px;font-size:24px;margin:0 auto 10px;background:${avColor(s.name)}">${esc(nameInitials(s.name))}</div><div class="h1">${esc(s.name)}</div>${s.aff?`<p class="sub">${esc(s.aff)}</p>`:""}</div>
+    <div class="sec">Sessions</div>${s.roles.map(r=>tile(esc(r.title),r.kind==="talk"?"mic":"tool",r.kind==="talk"?1:2,`go('${r.kind}',{id:'${r.id}'})`,esc(r.role+" · "+r.when))).join("")}`;
+}
+async function delegatesHTML(){
+  S.cache.del=await API.delegates();
+  return `<input id="dq" placeholder="Search name, organisation, city or expertise" oninput="filterDel()" value="${esc(S.p.q||"")}" aria-label="Search delegates">
+    <p class="sub" style="margin:8px 2px">${S.cache.del.length} delegate${S.cache.del.length===1?"":"s"} in the directory</p><div class="card" id="dlist">${delRows(filtered(S.p.q))}</div>`;
+}
+const filtered = q => (S.cache.del||[]).filter(p=>!q||[fullName(p),p.organization,p.city,p.state,p.expertise,p.department,p.job_title].join(" ").toLowerCase().includes(q));
+const delRows = list => list.length?list.map(p=>personRow(p,[p.job_title,p.organization].filter(Boolean).join(" · "),`go('delegate',{id:'${p.id}'})`)).join(""):`<div class="empty">No delegates found.</div>`;
+function filterDel(){S.p.q=$("dq").value.toLowerCase().trim();$("dlist").innerHTML=delRows(filtered(S.p.q))}
+async function delegateHTML(){
+  const [p,cm]=await Promise.all([API.profile(S.p.id),connMap()]);if(!p)return notFound("This delegate is not visible.");
+  const c=cm.m[p.id];let action;
+  if(!c)action=`<button class="btn w" id="cBtn" onclick="doConnect('${p.id}')">${ic("link")} Connect</button>`;
+  else if(c.status==="accepted")action=`<button class="btn w" onclick="go('chat',{id:'${p.id}'})">${ic("chat")} Message</button>`;
+  else if(c.status==="pending"&&c.incoming)action=`<div class="row"><button class="btn ok" onclick="respond(${jsv(c.id)},true)">Accept</button><button class="btn no" onclick="respond(${jsv(c.id)},false)">Decline</button></div>`;
+  else action=`<button class="btn ghost w" disabled>${c.status==="pending"?"Request sent":"Not connected"}</button>`;
+  return `<div class="card" style="text-align:center"><div class="av" style="width:72px;height:72px;font-size:24px;margin:0 auto 10px;background:${avColor(p.id)}">${esc(initialsOf(p))}</div>
+    <div class="h1">${esc(fullName(p))}</div><p class="sub">${esc([p.job_title,p.department].filter(Boolean).join(", "))}</p><p class="sub">${esc(p.organization||"")}</p><p class="sub">${esc([p.city,p.state,p.country].filter(Boolean).join(", "))}</p>
+    <div style="margin-top:8px">${p.reg_type?`<span class="pill">${esc(p.reg_type)}</span> `:""}${p.hpe_experience?`<span class="pill g">HPE experience${p.years_experience?" · "+esc(p.years_experience)+" yrs":""}</span>`:""}</div></div>
+    ${p.expertise?`<div class="card"><b>Area of expertise</b><p style="margin-top:4px">${esc(p.expertise)}</p></div>`:""}${action}`;
+}
+async function doConnect(id){busy("cBtn",true,"Sending…");try{await API.request(id);toast("Connection request sent");render()}catch(e){toast(e.message);busy("cBtn",false,"Connect")}}
+async function respond(cid,acc){try{await API.respond(cid,acc);toast(acc?"Connected!":"Request declined");await refreshBadges();render()}catch(e){toast(e.message)}}
+async function connectionsHTML(){
+  const {list}=await connMap();const inc=list.filter(c=>c.status==="pending"&&c.incoming),out=list.filter(c=>c.status==="pending"&&!c.incoming),acc=list.filter(c=>c.status==="accepted");
+  return `<div class="card"><b>Connect by code</b><p class="sub">Enter the 8-character code from another delegate's My QR Code screen.</p>
+    <div class="row" style="margin-top:8px"><input id="ccode" maxlength="8" placeholder="e.g. 3F9A1C2B" style="text-transform:uppercase" aria-label="Connection code"><button class="btn" style="flex:none" id="ccBtn" onclick="connectCode()">Connect</button></div>
+    <button class="btn ghost sm w" style="margin-top:8px" onclick="go('qr')">${ic("qr")} Show my QR code</button></div>
+    ${inc.length?`<div class="sec">Requests for you (${inc.length})</div><div class="card">${inc.map(c=>`<div class="person"><div class="av" style="background:${avColor(c.other.id)}">${esc(initialsOf(c.other))}</div><div style="flex:1;min-width:0;cursor:pointer" onclick="go('delegate',{id:'${c.other.id}'})"><b>${esc(fullName(c.other))}</b><div class="sub">${esc(c.other.organization||"")}</div></div><button class="btn ok sm" onclick="respond(${jsv(c.id)},true)">Accept</button><button class="btn no sm" onclick="respond(${jsv(c.id)},false)" aria-label="Decline">${ic("x")}</button></div>`).join("")}</div>`:""}
+    <div class="sec">My connections (${acc.length})</div><div class="card">${acc.length?acc.map(c=>personRow(c.other,c.other.organization||"",`go('chat',{id:'${c.other.id}'})`)).join(""):`<div class="empty">No connections yet.<br><button class="btn sm" style="margin-top:10px" onclick="go('delegates')">Find delegates</button></div>`}</div>
+    ${out.length?`<div class="sec">Sent requests (${out.length})</div><div class="card">${out.map(c=>personRow(c.other,"Waiting for response",`go('delegate',{id:'${c.other.id}'})`)).join("")}</div>`:""}`;
+}
+async function connectCode(){const c=$("ccode").value.trim().toUpperCase();if(!/^[0-9A-F]{8}$/.test(c))return toast("Codes have 8 characters (0–9, A–F).");
+  busy("ccBtn",true,"…");try{await API.byCode(c);toast("Connection request sent");render()}catch(e){toast(e.message);busy("ccBtn",false,"Connect")}}
+function qrHTML(){
+  const code=ME.code||codeOf(ME.id),link=CFG.APP_URL?CFG.APP_URL.replace(/\/$/,"")+"/#connect="+code:"MEDED:"+code;let img="";
+  try{if(window.qrcode){const q=qrcode(0,"M");q.addData(link);q.make();img=q.createImgTag(6,12)}}catch(e){}
+  return `<div class="card" style="text-align:center"><div class="h1">${esc(fullName(ME))}</div><p class="sub">${esc(ME.organization||"")}</p>
+    <div class="qr">${img||`<p class="sub">QR image needs internet. Share your code instead.</p>`}</div><div class="code">${code}</div><p class="sub">Your connection code</p>
+    <button class="btn w" style="margin-top:12px" onclick="shareCode('${code}')">Share my code</button></div>
+    <p class="sub" style="text-align:center">${CFG.APP_URL?"Others can scan this with their phone camera to open the app and connect.":"Others enter this code in Connections → Connect by code."}</p>`;
+}
+async function shareCode(code){const text=`Connect with me at ${EVENT.name}. My code: ${code}`+(CFG.APP_URL?" "+CFG.APP_URL.replace(/\/$/,"")+"/#connect="+code:"");
+  try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(text);toast("Copied to clipboard")}catch(e){toast("Your code: "+code)}}
+async function handlePendingCode(){const c=sessionStorage.getItem("pendingCode");if(!c||!ME)return;sessionStorage.removeItem("pendingCode");history.replaceState(null,"",location.pathname);
+  try{await API.byCode(c);toast("Connection request sent")}catch(e){toast(e.message)}}
+async function chatsHTML(){
+  const {list}=await connMap();const acc=list.filter(c=>c.status==="accepted"),inc=list.filter(c=>c.status==="pending"&&c.incoming).length;
+  return `${inc?tile(inc+" connection request"+(inc>1?"s":""),"link",2,"go('connections')","Tap to review"):""}
+    <div class="card">${acc.length?acc.map(c=>personRow(c.other,"Tap to chat",`go('chat',{id:'${c.other.id}'})`)).join(""):`<div class="empty">Connect with delegates to start messaging.<br><button class="btn sm" style="margin-top:10px" onclick="go('delegates')">Find delegates</button></div>`}</div>`;
+}
+async function chatHTML(){
+  const [p,msgs]=await Promise.all([API.profile(S.p.id),API.messages(S.p.id)]);
+  return `<div class="sub" style="text-align:center;margin-bottom:8px">Chat with <b>${esc(p?fullName(p):"delegate")}</b></div>
+    <div id="thread">${msgs.length?msgs.map(m=>`<div class="bubble ${m.mine?"me":"them"}">${esc(m.body)}<small>${ago(m.at)}</small></div>`).join(""):`<div class="empty">Say hello 👋</div>`}</div><div style="height:72px"></div>
+    <div class="composer"><input id="msg" placeholder="Write a message…" maxlength="2000" aria-label="Message" onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn" onclick="sendMsg()" aria-label="Send">${ic("send")}</button></div>`;
+}
+async function sendMsg(){const i=$("msg");const t=i.value.trim();if(!t)return;i.value="";try{await API.send(S.p.id,t);await render()}catch(e){toast(e.message)}const j=$("msg");if(j)j.focus()}
+async function wallHTML(){
+  const posts=await API.posts();
+  return `<div class="card"><textarea id="wpost" rows="3" maxlength="1000" placeholder="Share an idea or question with all delegates…" aria-label="New post">${esc(S.p.pre||"")}</textarea>
+    <button class="btn w" style="margin-top:8px" id="wBtn" onclick="doPost()">Post</button><p class="sub" style="margin-top:6px">Be respectful. Never post patient-identifiable information.</p></div>
+    ${posts.length?posts.map(p=>`<div class="card"><div class="person" style="border:0;padding:0 0 8px"><div class="av" style="background:${avColor(p.author)}">${esc(initialsOf(p.who))}</div><div style="flex:1;min-width:0"><b>${esc(fullName(p.who))}</b><div class="sub">${esc(p.who.organization||"")} · ${ago(p.at)}</div></div></div>
+      <p style="white-space:pre-wrap">${esc(p.body)}</p><button class="star ${p.liked?"on":""}" style="display:flex;align-items:center;gap:4px;margin-top:6px;color:${p.liked?"#e5484d":""}" onclick="doLike(${jsv(p.id)},${p.liked})" aria-label="Like">${ic("heart",p.liked)}<span style="font-size:14px;color:var(--muted)">${p.likes}</span></button></div>`).join(""):`<div class="empty">No posts yet. Start the conversation!</div>`}`;
+}
+async function doPost(){const t=$("wpost").value.trim();if(!t)return toast("Write something first.");busy("wBtn",true,"Posting…");try{await API.post(t);S.p.pre="";await render()}catch(e){toast(e.message);busy("wBtn",false,"Post")}}
+async function doLike(id,liked){try{await API.like(id,liked);render()}catch(e){toast(e.message)}}
+async function alertsHTML(){
+  const a=await API.announcements();PREF.seenAlerts=Date.now();savePref();S.badge.alerts=0;
+  return a.length?a.map(x=>`<div class="card"><b>${esc(x.title)}</b><div class="sub">${ago(x.at)}</div>${x.body?`<p style="margin-top:6px;white-space:pre-wrap">${esc(x.body)}</p>`:""}</div>`).join(""):`<div class="empty">No announcements yet.</div>`;
+}
+function profileHTML(){
+  const p=ME,f=(id,label,val)=>`<label for="${id}">${label}</label><input id="${id}" value="${esc(val||"")}">`;
+  return `<div class="card" style="text-align:center"><div class="av" style="width:72px;height:72px;font-size:24px;margin:0 auto 10px;background:${avColor(p.id)}">${esc(initialsOf(p))}</div>
+    <div class="h1">${esc(fullName(p))}</div><p class="sub">${esc(p.email||"")}</p><p style="margin-top:6px"><span class="pill">${esc(p.reg_type||"Attendee")}</span> <span class="pill y">Code ${esc(p.code||codeOf(p.id))}</span></p></div>
+    ${tile("My QR Code","qr",2,"go('qr')")}${tile("Connections","link",1,"go('connections')","",S.badge.req)}${tile("Recommended for you","spark",0,"go('recs')")}
+    <div class="card"><b>Edit profile</b>${f("pJob","Job title",p.job_title)}${f("pDept","Department",p.department)}${f("pOrg","Organization",p.organization)}
+    <div class="row"><div>${f("pCity","City",p.city)}</div><div>${f("pState","State",p.state)}</div></div>${f("pExp","Area of expertise",p.expertise)}
+    <label class="chk" style="margin-top:14px"><input type="checkbox" id="pDir" ${p.show_in_directory?"checked":""}> Show me in the delegate directory</label>
+    <button class="btn w" style="margin-top:14px" id="pBtn" onclick="saveProfile()">Save changes</button></div>
+    <div class="card"><b>Your data</b><p class="sub" style="margin-top:4px">Other delegates see only your name, role, organisation, location and expertise, and only if you are in the directory. Your mobile, age, gender and pincode stay private. To delete your account, email <a href="mailto:${EVENT.email}">${EVENT.email}</a>.</p></div>
+    <button class="btn no w" onclick="logout()">Log out</button>`;
+}
+async function saveProfile(){const v=id=>$(id).value.trim();busy("pBtn",true,"Saving…");
+  try{await API.updateProfile({job_title:v("pJob"),department:v("pDept"),organization:v("pOrg"),city:v("pCity"),state:v("pState"),expertise:v("pExp"),show_in_directory:$("pDir").checked});ME=await API.session();toast("Profile saved");render()}
+  catch(e){toast(e.message);busy("pBtn",false,"Save changes")}}
+function recsHTML(){
+  const r=recommend();
+  return `<div class="card"><b>Based on your profile</b><p class="sub">${r.tokens.length?"Matching on: "+esc(r.tokens.slice(0,8).join(", ")):"Add your area of expertise in My Profile for better matches."}</p></div>
+    <div class="sec">Sessions & workshops</div>${r.items.length?r.items.slice(0,6).map(itemRow).join(""):`<div class="empty">No strong matches yet.</div>`}
+    <div class="sec">People to meet</div><div class="card" id="rpeople"><div class="empty">Finding people…</div></div>`;
+}
+async function recsAfter(){
+  try{const tk=new Set(recommend().tokens),list=await API.delegates();
+    const top=list.map(p=>({p,s:tokens([p.expertise,p.department,p.job_title].join(" ")).filter(t=>tk.has(t)).length})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6);
+    const el=$("rpeople");if(el)el.innerHTML=top.length?top.map(x=>personRow(x.p,x.p.expertise||"",`go('delegate',{id:'${x.p.id}'})`)).join(""):`<div class="empty">No matching delegates yet.</div>`;
+  }catch(e){}
+}
+const abstractsHTML = () => `<div class="card"><div class="h1">Abstracts & ePosters</div><p class="sub">Oral and poster presentations by selected participants are on Day 2 (Saturday, 12 September 2026): orals 9:30–10:30 am, posters 10:30–11:30 am.</p></div>
+  ${tile("Abstract Book","doc",1,"openUrl(EVENT.abstractBook)","MedEd Conclave 2026 (PDF)")}
+  ${tile("Day 2 presentations","cal",2,"go('programme',{day:2})")}
+  ${tile("Oral / Poster submission","doc",0,"openUrl(EVENT.submitAbstract)","Submission page")}
+  ${tile("Research Award submission","award",2,"openUrl(EVENT.submitResearch)","Submission page")}
+  <div class="card"><b>Key dates</b><p class="sub" style="margin-top:4px">Abstract deadline: 15 July 2026 · Research award submissions: 17 August 2026</p><p class="sub" style="margin-top:6px">Submission queries: <a href="mailto:${EVENT.subEmail}">${EVENT.subEmail}</a></p></div>`;
+const awardsHTML = () => `<div class="card"><div class="h1">Research Awards</div><p style="margin-top:6px">The awards recognise published or accepted work that shows excellence in health professions education research, especially work relevant to India and other low- and middle-income settings.</p></div>
+  <div class="card"><b>Presented at the valedictory ceremony</b><ul class="qs"><li>Best Oral Presentation</li><li>Best Poster Presentation</li><li>Outstanding Research</li></ul></div>
+  ${tile("Research submission page","award",0,"openUrl(EVENT.submitResearch)")}${tile("Closing & valedictory session","cal",1,"go('talk',{id:'t14'})","Sat, 12 Sep · 12:00 noon")}`;
+const venueHTML = () => `<div class="card"><b>Main conference</b><p class="sub">${EVENT.conference} · ${EVENT.venue}</p></div>
+  <div class="card"><b>SET Facility</b><p class="sub" style="margin-top:4px">${EVENT.address}</p><button class="btn ghost sm w" style="margin-top:10px" onclick="openUrl(EVENT.map)">${ic("map")} Open in Maps</button></div>
+  <div class="sec">Workshop venues</div><div class="card">${WORKSHOPS.map(w=>`<div class="person" style="cursor:pointer" onclick="go('workshop',{id:'${w.id}'})"><div class="av" style="background:${avColor(w.id)}">${w.no}</div><div style="flex:1;min-width:0"><b>${esc(w.venue)}</b><div class="sub">${w.dates}</div></div><span class="chev">${ic("chev")}</span></div>`).join("")}</div>
+  ${tile("Accommodation options","bed",1,"openUrl(EVENT.hotels)","Hotels near AIIMS New Delhi (PDF)")}`;
+const helpHTML = () => `<a class="tile" href="tel:${EVENT.phone}"><span class="ti c1">${ic("phone")}</span><span class="tl"><b>Call the help desk</b><small>${EVENT.phoneLabel}</small></span></a>
+  <a class="tile" href="mailto:${EVENT.email}"><span class="ti c0">${ic("mail")}</span><span class="tl"><b>Email (general)</b><small>${EVENT.email}</small></span></a>
+  <a class="tile" href="mailto:${EVENT.subEmail}"><span class="ti c2">${ic("mail")}</span><span class="tl"><b>Submission queries</b><small>${EVENT.subEmail}</small></span></a>
+  <div class="card"><b>Address</b><p class="sub" style="margin-top:4px">${EVENT.address}</p></div>
+  <div class="card"><b>App help</b><p class="sub" style="margin-top:4px">Can't log in? Use "Forgot password?" on the login screen. To appear in Delegates, turn on directory visibility in My Profile.</p></div>
+  ${tile("Official website","org",1,"openUrl(EVENT.site)","setfacility.in/meded")}`;
+const infoHTML = () => `<div class="card"><b>Key dates</b><ul class="qs"><li>Pre-conference workshops: ${EVENT.workshops}</li><li>Main conference: ${EVENT.conference}</li><li>Last date to register: 14 August 2026</li><li>Abstract deadline: 15 July 2026</li><li>Research award submissions: 17 August 2026</li></ul></div>
+  <div class="card"><b>Registration types</b><p class="sub" style="margin-top:4px">Attendee · Presenter · Research Award Nominee</p></div>
+  <div class="card"><b>Accessibility</b><p class="sub" style="margin-top:4px">Tell the help desk about any access needs before you arrive so the team can plan support.</p></div>
+  <div class="card"><b>Privacy in this app</b><p class="sub" style="margin-top:4px">Only registered participants can see the delegate directory, and only people who chose to be listed. Messages can be exchanged only between accepted connections.</p></div>`;
+const aboutHTML = () => `<div class="card"><img src="${LOGO}" alt="MedEd Conclave logo" style="height:56px;max-width:200px;object-fit:contain" onerror="this.style.display='none'">
+  <div class="h1" style="margin-top:8px">${EVENT.name}</div><p style="margin-top:6px">A national conclave on the theme “${EVENT.theme}”. It brings educators, researchers and policymakers together around advanced teaching–learning methods: blended learning and learning management systems, simulation, artificial intelligence and education research.</p></div>
+  <div class="card"><b>Centre of Excellence for Education of Health Professionals</b><p class="sub" style="margin-top:4px">SET Facility, AIIMS New Delhi</p><p style="margin-top:6px">The Centre builds the capacity of health professionals through research-led education. It brings contemporary teaching methods, digital platforms and simulation into pre-service and in-service training, and supports faculty development, curriculum improvement and evidence for national reforms.</p></div>
+  ${tile("Official website","org",1,"openUrl(EVENT.site)","setfacility.in/meded")}`;
+
+const SCREENS = {
+  welcome:{bare:true,html:welcomeHTML,after:startTicker},register:{title:"Register",html:registerHTML},login:{title:"Log in",html:loginHTML},
+  home:{title:"Event home",html:homeHTML,after:startTicker},programme:{title:"Programme",html:programmeHTML},talk:{title:"Session",html:talkHTML},
+  workshop:{title:"Workshop",html:workshopHTML},agenda:{title:"My Agenda",html:agendaHTML},speakers:{title:"Speakers",html:speakersHTML},speaker:{title:"Speaker",html:speakerHTML},
+  delegates:{title:"Delegates",auth:true,html:delegatesHTML},delegate:{title:"Delegate",auth:true,html:delegateHTML},connections:{title:"Connections",auth:true,html:connectionsHTML},
+  qr:{title:"My QR Code",auth:true,html:qrHTML},chats:{title:"Messages",auth:true,html:chatsHTML},chat:{title:"Chat",auth:true,html:chatHTML,after:()=>window.scrollTo(0,document.body.scrollHeight)},
+  wall:{title:"Social Wall",auth:true,html:wallHTML},alerts:{title:"Notifications",html:alertsHTML},profile:{title:"My Profile",auth:true,html:profileHTML},
+  recs:{title:"Recommended for you",auth:true,html:recsHTML,after:recsAfter},abstracts:{title:"Abstracts & ePosters",html:abstractsHTML},awards:{title:"Research Awards",html:awardsHTML},
+  venue:{title:"Venue & Directions",html:venueHTML},help:{title:"Help Desk",html:helpHTML},info:{title:"Useful Information",html:infoHTML},about:{title:"About the Organisers",html:aboutHTML}
+};
+
+/* ============ REAL-TIME UPDATES ============ */
+async function refreshBadges(){
+  try{if(ME){const {list}=await connMap();S.badge.req=list.filter(c=>c.status==="pending"&&c.incoming).length}
+    const a=await API.announcements();S.badge.alerts=a.filter(x=>new Date(x.at).getTime()>PREF.seenAlerts).length}catch(e){}
+  const bn=$("bn");if(bn)bn.innerHTML=navHTML();
+}
+async function rerenderKeepingDrafts(){const m=$("msg")?$("msg").value:"",w=$("wpost")?$("wpost").value:"";await render();if(m&&$("msg"))$("msg").value=m;if(w&&$("wpost"))$("wpost").value=w}
+function onLive(type,row){
+  refreshBadges();
+  if(type==="messages"){if(S.screen==="chat")rerenderKeepingDrafts();else if(ME&&row.receiver===ME.id)toast("New message")}
+  else if(type==="posts"&&S.screen==="wall")rerenderKeepingDrafts();
+  else if(type==="connections"&&["connections","delegate","chats","home"].includes(S.screen))render();
+  else if(type==="announcements"){toast("New announcement");if(S.screen==="alerts")render()}
+}
+
+/* ============ START ============ */
+(async function init(){
+  const m=location.hash.match(/connect=([0-9A-Fa-f]{8})/);if(m)sessionStorage.setItem("pendingCode",m[1].toUpperCase());
+  if(LIVE)sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+  API=LIVE?SupaAPI:DemoAPI;
+  if(CONFIGURED&&!LIVE){S.screen="welcome";render(true);return}
+  try{ME=await API.session()}catch(e){ME=null}
+  API.listen(onLive);
+  S.screen=(ME||PREF.guest)?"home":"welcome";
+  if(ME)handlePendingCode();
+  await refreshBadges();render(true);
+})();
+</script>
+</body>
+</html>
